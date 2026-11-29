@@ -127,7 +127,7 @@ az keyvault list-deleted -o table
 
 - **Order run:** `azure` (15 destroyed), `entra` (6 destroyed), `bootstrap` (6 destroyed), all with **no errors**, including the PIM resources and the enforced CA01. Screenshots: [`azure`](evidence/60-teardown-azure-15-destroyed.png), [`entra`](evidence/62-teardown-entra-6-destroyed.png).
 - **Checks afterwards:** only `NetworkWatcherRG` and its two Network Watchers remain. No groups, no Conditional Access policies, no budgets, and no role assignments to groups.
-- **Soft-deleted vaults:** `kv-idaccess-8nyki` (this project's; purge protection on; purge date 2026-12-06) and `kv-lab-03` (an earlier project's, purge date 2027-02-14). Neither costs anything while soft-deleted.
+- **Soft-deleted vaults:** `kv-idaccess-8nyki` and `kv-idaccess-bceow` (this project's; purge protection on; both purge on 2026-12-06). They cannot be purged early: `az keyvault purge` returns `DeletedVaultPurge is not allowed` while purge protection is on (tried on both). They cost nothing while soft-deleted. An earlier project's vault, `kv-lab-03`, had no purge protection and was purged permanently afterwards.
 - **Left on purpose:** the two break-glass accounts and their Global Administrator roles.
 - **Rebuilt straight after, then destroyed again** the same evening, once the repository had been published: `azure` 15, `entra` 6, `bootstrap` 6, no errors. Only `NetworkWatcherRG`, the break-glass accounts and three soft-deleted vaults remain (two of this project's, purge date 2026-12-06, and one from an earlier project).
 

@@ -57,6 +57,11 @@ The `bootstrap` root creates the storage account that `entra` and `azure` use fo
 
 ## 3. Timeline
 
+### 29/11/2026 (after the teardown): vault cleanup
+- Asked to delete all vaults. Of the three soft-deleted vaults, only `kv-lab-03` (an earlier project's, no purge protection) could be purged, and it was purged permanently with `az keyvault purge`
+- `kv-idaccess-bceow` and `kv-idaccess-8nyki` could not: `az keyvault purge` returned `MethodNotAllowed: Operation 'DeletedVaultPurge' is not allowed` on both, because purge protection is on. They purge themselves on 2026-12-06 and cost nothing meanwhile. Purge protection is the design choice that was documented as the trade-off (see [troubleshooting 9 and 10](troubleshooting.md#9-recreating-a-destroyed-key-vault-fails-on-the-name))
+- Final state of the Azure side: only `NetworkWatcherRG` and its Network Watchers, plus the two protected soft-deleted vaults until their purge date
+
 ### 29/11/2026 (late night): published, CI run, final teardown
 - Created the repository history with one commit and pushed it to a new, empty, public GitHub repository. Commit identity set to the GitHub noreply address for this repo only, because the global git email was the personal Gmail address that the screenshots had been redacted to hide. No co-author or attribution trailer, as requested. Before committing, staged content was scanned: all secret-bearing files (`pw.txt`, every `terraform.tfvars`, the state file, both `backend.hcl`) were ignored, and no password, handle, subscription or tenant ID or personal email appeared in any text file
 - Set the repository description and 13 topics with `gh repo edit`
