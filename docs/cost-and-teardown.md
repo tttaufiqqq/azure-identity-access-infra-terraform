@@ -78,7 +78,7 @@ Limits to know:
 - **Not checked:** whether the alert emails arrived (look in the alert mailbox for budget notices).
 
 > [!WARNING]
-> **The Azure free-trial credit expires on 2 Dec 2026** (portal banner on 29/11/2026: $132.40 remaining of $200). That is earlier than the P2 trial end below. With the spending limit on, the subscription is disabled when the credit or period ends, and Terraform probably cannot apply or destroy after that. The teardown and rebuild were finished before then, and the rebuilt environment is left running. What happens to resources left in a disabled subscription was not checked, so decide whether to destroy it again (section 3) before 2 Dec.
+> **The Azure free-trial credit expires on 2 Dec 2026** (portal banner on 29/11/2026: $132.40 remaining of $200). That is earlier than the P2 trial end below. With the spending limit on, the subscription is disabled when the credit or period ends, and Terraform probably cannot apply or destroy after that. The teardown and rebuild were finished before then, and the rebuilt environment was destroyed again on 29/11/2026, so nothing is left running. What happens to resources left in a disabled subscription was not checked, but nothing is left running, so the credit expiry affects nothing.
 
 ### 2.2 What happens when the P2 trial ends
 
@@ -129,7 +129,7 @@ az keyvault list-deleted -o table
 - **Checks afterwards:** only `NetworkWatcherRG` and its two Network Watchers remain. No groups, no Conditional Access policies, no budgets, and no role assignments to groups.
 - **Soft-deleted vaults:** `kv-idaccess-8nyki` (this project's; purge protection on; purge date 2026-12-06) and `kv-lab-03` (an earlier project's, purge date 2027-02-14). Neither costs anything while soft-deleted.
 - **Left on purpose:** the two break-glass accounts and their Global Administrator roles.
-- **Rebuilt straight after**, and the rebuilt environment is **still deployed** as of 29/11/2026. To leave nothing running, destroy it again in the same order. After the credit expires on 2 Dec the subscription is disabled and this may not be possible, which was not checked.
+- **Rebuilt straight after, then destroyed again** the same evening, once the repository had been published: `azure` 15, `entra` 6, `bootstrap` 6, no errors. Only `NetworkWatcherRG`, the break-glass accounts and three soft-deleted vaults remain (two of this project's, purge date 2026-12-06, and one from an earlier project).
 
 ---
 

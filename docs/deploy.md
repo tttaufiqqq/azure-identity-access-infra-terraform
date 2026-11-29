@@ -36,7 +36,7 @@ azure-identity-infra/
 │   ├── keyvault.tf             # vault, managed identity, Secrets User
 │   ├── monitoring.tf           # Activity Log alerts, action group
 │   └── dev-shutdown.tf         # 7pm auto-shutdown schedule (no targets by default)
-└── .github/workflows/  # fmt, validate, tflint, checkov (never run)
+└── .github/workflows/  # fmt, validate, tflint, checkov (passed on the first push)
 ```
 
 Three roots, not one. `bootstrap` creates the state storage, so its state stays local. `entra` and `azure` have different permissions, risks and lifecycles: a Conditional Access mistake affects the whole tenant, so it never shares state with resources you destroy often. `azure` looks the groups up by name, so **apply `entra` first**. Each root has its own `terraform.tfvars.example` and committed `.terraform.lock.hcl`.
@@ -276,6 +276,8 @@ Preview each destroy and check the count against what was added.
 | Left on purpose | The break-glass accounts and their roles, which are not in Terraform |
 
 **Rebuild:** `bootstrap` 6 added, `entra` 6 added, `azure` 15 added, with no errors, about 7 minutes between the first and last rebuild apply. Checked from the CLI against the first build: same resource groups, groups, report-only policies, role assignments, an eligible `Owner` with approval, MFA, justification and a 4-hour limit, a vault with RBAC and purge protection, two alerts and the budget. What changes on a rebuild: the state storage name, the vault name and the group object IDs. Because everything that had been fixed by hand during the first build was already in the code, the rebuild ran clean.
+
+**Final teardown (29/11/2026, after the repository was published):** the rebuilt environment was destroyed in the same order. `azure` 15 destroyed, `entra` 6 destroyed, `bootstrap` 6 destroyed, no errors. Afterwards only `NetworkWatcherRG` and its two Network Watchers remain, with no groups, policies, budgets or group role assignments, and three soft-deleted vaults (two of this project's, purge date 2026-12-06, and one from an earlier project). The break-glass accounts were left in place.
 
 **Not repeated after the rebuild:** the denied-access tests, and most portal screenshots. Two portal views were taken ([Figure 64](evidence/64-rebuild-portal-resource-list.png), [Figure 65](evidence/65-rebuild-alert-rule-delete.png)).
 

@@ -3,7 +3,7 @@
 This is a learning project. It designs and builds a least-privilege access setup for an Azure subscription using Microsoft Entra ID groups, Azure RBAC, Privileged Identity Management (PIM), Conditional Access and Key Vault, all defined in Terraform.
 
 > [!NOTE]
-> This is a personal learning project. It is not official Microsoft guidance. **Final status, 29/11/2026:** everything was built, tested, destroyed and rebuilt from empty. Every result below is labelled *observed* or *measured*, with a screenshot where one exists, and the things that were **not** done are listed under [Known gaps](#known-gaps). Screenshots are in [`docs/evidence/`](docs/evidence/README.md), with sensitive values covered by grey boxes.
+> This is a personal learning project. It is not official Microsoft guidance. **Final status, 29/11/2026:** everything was built, tested, destroyed and rebuilt from empty, and the rebuilt environment was destroyed again once the repository was published, so **nothing from the project is running now**. Every result below is labelled *observed* or *measured*, with a screenshot where one exists, and the things that were **not** done are listed under [Known gaps](#known-gaps). Screenshots are in [`docs/evidence/`](docs/evidence/README.md), with sensitive values covered by grey boxes.
 
 <img src="docs/architecture/identity-and-access.png" alt="Identity and access architecture: Entra ID groups mapped to RBAC scopes, with PIM for admin access" style="border: 1px solid #d0d7de; border-radius: 6px;">
 
@@ -29,7 +29,7 @@ This is a learning project. It designs and builds a least-privilege access setup
 | PIM eligible `Owner`, 4 hours, approval | **Done.** Request, approval, use and early deactivation observed. The natural 4-hour expiry was not |
 | Access reviews | **Not done.** Manual in the portal, no Terraform resource exists |
 | Access tests (denied where it should be) | **Done.** See [Results](#6-results) |
-| Teardown and re-creation | **Done.** Destroyed and rebuilt with no errors |
+| Teardown and re-creation | **Done.** Destroyed, rebuilt, and destroyed again at the end, with no errors |
 | Measured cost | Partial. Under one cent for this project. No final figure after the rebuild |
 
 What was found along the way is in the [implementation log](docs/implementation-log.md).
@@ -73,7 +73,7 @@ For a full explanation, see [Architecture](docs/architecture.md).
 - **No user lifecycle.** Creating and removing users is out of scope. The break-glass accounts and the test users were created with `az` and are not in Terraform, so `terraform destroy` does not remove them.
 - **The budget measures the whole subscription,** including earlier projects. It was already over its limit on day one for that reason.
 - **Local bootstrap state.** The state of the state storage is a local file, backed up by hand outside the project. See the decision in the [implementation log](docs/implementation-log.md#bootstrap-state).
-- **CI never ran.** `.github/workflows/terraform.yml` (fmt, validate, tflint, checkov) was never run, and the `tflint` plugin version in it is a guess.
+- **CI ran once.** On the first push, `.github/workflows/terraform.yml` passed: `fmt`, `validate` and `tflint` in all three roots, and checkov in soft-fail mode. Checkov's findings were not reviewed, and nothing else has been run through CI.
 
 ### Cost
 
@@ -139,7 +139,7 @@ Each row is labelled **observed** (seen happening) or **measured** (a number fro
 | Break-glass accounts work | **Observed:** both signed in with their rotated passwords and reached the Microsoft 365 admin center, and were not subject to CA01. Neither asked for MFA. They hold Global Administrator as **Active, permanent** ([form](docs/evidence/49-breakglass-global-admin-active-permanent.png)) |
 | Another identity reads a Key Vault secret | **Observed:** denied. `test.engineer` got `Forbidden` with inner error `ForbiddenByRbac` and `Assignment: (not found)`. [Screenshot](docs/evidence/14-engineer-denied-key-vault.png). The positive case (`id-app-prod` reading a secret) was **not tested** |
 | Role assignment raises an Activity Log alert | **Observed:** alert emails arrived after the `azure` apply. Each change sent two emails until `status = "Succeeded"` was added ([troubleshooting 16](docs/troubleshooting.md#16-every-role-assignment-sends-two-alert-emails)). After the fix, each role assignment write and delete produced one alert (checked twice, including the delete rule). PIM activations and deactivations also raise them. [Screenshot of the emails](docs/evidence/09-alert-emails-after-azure-apply.png) |
-| Teardown, then re-creation from empty | **Observed (29/11/2026):** destroyed in the order `azure` (15), `entra` (6), `bootstrap` (6) with no errors, then rebuilt in the order `bootstrap` (6 added), `entra` (6 added), `azure` (15 added) with no errors, about 7 minutes from the first rebuild apply to the last. Checked against the first build from the CLI: same five resource groups, three groups, three report-only policies, the same role assignments, an eligible `Owner` for `Cloud-Admins` with approval, MFA, justification and a 4-hour limit, a vault with RBAC and purge protection, two alerts and the budget. Names that change: the state storage account and the vault (random suffixes) and the group object IDs. Screenshots: [before teardown](docs/evidence/59-resource-groups-before-teardown.png), [`azure` destroyed](docs/evidence/60-teardown-azure-15-destroyed.png), [`entra` destroyed](docs/evidence/62-teardown-entra-6-destroyed.png), [`bootstrap` rebuilt](docs/evidence/63-rebuild-bootstrap-6-added.png), [rebuilt resource list](docs/evidence/64-rebuild-portal-resource-list.png), [rebuilt alert rule](docs/evidence/65-rebuild-alert-rule-delete.png). **Not repeated after the rebuild:** the denied-access tests. Only those two portal views of the rebuilt state were taken. Leftovers: two soft-deleted vaults (this project's, purge date 2026-12-06, and an earlier project's) |
+| Teardown, then re-creation from empty | **Observed (29/11/2026):** destroyed in the order `azure` (15), `entra` (6), `bootstrap` (6) with no errors, then rebuilt in the order `bootstrap` (6 added), `entra` (6 added), `azure` (15 added) with no errors, about 7 minutes from the first rebuild apply to the last. Checked against the first build from the CLI: same five resource groups, three groups, three report-only policies, the same role assignments, an eligible `Owner` for `Cloud-Admins` with approval, MFA, justification and a 4-hour limit, a vault with RBAC and purge protection, two alerts and the budget. Names that change: the state storage account and the vault (random suffixes) and the group object IDs. Screenshots: [before teardown](docs/evidence/59-resource-groups-before-teardown.png), [`azure` destroyed](docs/evidence/60-teardown-azure-15-destroyed.png), [`entra` destroyed](docs/evidence/62-teardown-entra-6-destroyed.png), [`bootstrap` rebuilt](docs/evidence/63-rebuild-bootstrap-6-added.png), [rebuilt resource list](docs/evidence/64-rebuild-portal-resource-list.png), [rebuilt alert rule](docs/evidence/65-rebuild-alert-rule-delete.png). **Not repeated after the rebuild:** the denied-access tests. Only those two portal views of the rebuilt state were taken. **Final teardown after publishing the repository:** `azure` 15, `entra` 6, `bootstrap` 6 destroyed, no errors. Leftovers: three soft-deleted vaults (two of this project's, purge date 2026-12-06, and one from an earlier project), `NetworkWatcherRG`, and the break-glass accounts |
 | Cost of the run | **Measured (partial):** about $0.0000652 for 28 Nov (`rg-tfstate` $0.0000532, `rg-prod-security` $0.000012), under $0.01 for 28 to 29 Nov in the portal ([screenshot](docs/evidence/57-cost-analysis-28-29-nov.png), [CSV](docs/evidence/cost-analysis-28-nov-2026.csv)). No VM, so no compute cost. The budget screenshot ([figure 58](docs/evidence/58-budget-identity-lab.png)) shows $67.60 evaluated spend, which is from earlier projects. No figure was taken after the rebuild |
 
 ## Known gaps
@@ -154,7 +154,7 @@ Things this project set out to do, or could be expected to have done, and did no
 - **The denied-access tests were not repeated after the rebuild,** and the rebuilt environment has only two portal screenshots (the resource list and one alert rule).
 - **Final cost was not measured after the rebuild.**
 - **The break-glass accounts have no MFA method,** and the auditor test and the break-glass sign-ins have no screenshots in the evidence.
-- **CI was never run.**
+- **Checkov's findings were not reviewed.** The CI run passed, but checkov is set to soft-fail, so a pass says nothing about its findings.
 
 ## 7. What I learned
 
