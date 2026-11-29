@@ -1,0 +1,5 @@
+subscription_id        = "00000000-0000-0000-0000-000000000000"
+pim_approver_object_id = "<approver-object-id>"
+alert_email            = "you@example.com"
+
+# dev_vm_ids = ["/subscriptions/.../resourceGroups/RG-Dev/providers/Microsoft.Compute/virtualMachines/vm-dev-01"]

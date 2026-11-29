@@ -1,0 +1,16 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+backend.hcl
+.idea/
+tfplan
+*.tfplan
+destroy-plan
+# secrets that must never be committed
+pw.txt
+*password*
+*.pem
+*.key

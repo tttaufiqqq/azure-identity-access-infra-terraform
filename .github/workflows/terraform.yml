@@ -1,0 +1,39 @@
+name: terraform
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [bootstrap, entra, azure]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: terraform-linters/setup-tflint@v4
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+        working-directory: ${{ matrix.dir }}
+      - run: terraform validate
+        working-directory: ${{ matrix.dir }}
+      - run: tflint --init --config="$GITHUB_WORKSPACE/.tflint.hcl"
+        working-directory: ${{ matrix.dir }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: tflint --config="$GITHUB_WORKSPACE/.tflint.hcl"
+        working-directory: ${{ matrix.dir }}
+
+  checkov:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform
+          # Report-only at first: the lab knowingly skips some hardening
+          # (public Key Vault). Remove soft_fail once findings are triaged.
+          soft_fail: true

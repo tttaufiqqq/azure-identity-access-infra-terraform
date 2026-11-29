@@ -1,0 +1,5 @@
+break_glass_user_object_ids = ["<object-id-1>", "<object-id-2>"]
+
+# Start in report-only. Change to "enabled" after checking the sign-in logs.
+# Per-policy state; anything not listed stays report-only. Enable one at a time:
+# ca_policy_states = { ca01 = "enabled" }
