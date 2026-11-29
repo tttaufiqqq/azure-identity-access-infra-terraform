@@ -129,7 +129,7 @@ az keyvault list-deleted -o table
 - **Checks afterwards:** only `NetworkWatcherRG` and its two Network Watchers remain. No groups, no Conditional Access policies, no budgets, and no role assignments to groups.
 - **Soft-deleted vaults:** `kv-idaccess-8nyki` and `kv-idaccess-bceow` (this project's; purge protection on; both purge on 2026-12-06). They cannot be purged early: `az keyvault purge` returns `DeletedVaultPurge is not allowed` while purge protection is on (tried on both). They cost nothing while soft-deleted. An earlier project's vault, `kv-lab-03`, had no purge protection and was purged permanently afterwards.
 - **Left on purpose:** the two break-glass accounts and their Global Administrator roles.
-- **Rebuilt straight after, then destroyed again** the same evening, once the repository had been published: `azure` 15, `entra` 6, `bootstrap` 6, no errors. Only `NetworkWatcherRG`, the break-glass accounts and three soft-deleted vaults remain (two of this project's, purge date 2026-12-06, and one from an earlier project).
+- **Rebuilt straight after, then destroyed again** the same evening, once the repository had been published: `azure` 15, `entra` 6, `bootstrap` 6, no errors. Only `NetworkWatcherRG`, the break-glass accounts and two soft-deleted vaults remain (this project's, purge date 2026-12-06).
 
 ---
 
